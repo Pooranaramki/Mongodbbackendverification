@@ -4,9 +4,11 @@ let cors = require('cors')
 // const bcrypt=require('bcrypt')
 // const jwt=require('jsonwebtoken')
 require('dotenv').config()
+const helmet=require('helmet')
 const connection = require('./config/db')
 // const product = require('./models/productmodel')
 const limiter=require('./middlewares/ratelimit.js')
+let globalerrors=require('./middlewares/globalcatches.js')
 // const Users=require('./models/usermodel.js')
 // const sendemail=require('./utils/gmail')
 const app = express();
@@ -26,9 +28,10 @@ app.use(cors({
 }))
 
 app.use(limiter)
+app.use(helmet())
 app.use('/',productroutes)
 app.use('/api',userroutes)
-
+app.use(globalerrors)
 
 app.get('/health',(req,res)=>{
     res.json({msg:"server is active "})
